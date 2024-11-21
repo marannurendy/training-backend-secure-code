@@ -31,6 +31,12 @@ func main() {
 	}
 	defer sqlDB.Close()
 
+	mysqlDB, err := database.ConnectMySQL(cfg.MySqlConfig)
+	if err != nil {
+		log.Fatalf("Error connection to sql: %v", err)
+	}
+	defer mysqlDB.Close()
+
 	r := router.SetupRouter()
 	log.Fatal(r.Run(":" + cfg.ServerPort))
 }

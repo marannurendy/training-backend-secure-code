@@ -5,12 +5,21 @@ import (
 )
 
 type Config struct {
-	ServerPort string
-	SqlConfig  SqlConfig
+	ServerPort  string
+	SqlConfig   SqlConfig
+	MySqlConfig MySqlConfig
 	// MongoConfig MongoConfig
 }
 
 type SqlConfig struct {
+	Host     string
+	Port     string
+	User     string
+	Password string
+	DBName   string
+}
+
+type MySqlConfig struct {
 	Host     string
 	Port     string
 	User     string
@@ -40,6 +49,13 @@ func LoadConfig() (*Config, error) {
 			User:     viper.GetString("DB_SQL_USER"),
 			Password: viper.GetString("DB_SQL_PASSWORD"),
 			DBName:   viper.GetString("DB_SQL_NAME"),
+		},
+		MySqlConfig: MySqlConfig{
+			Host:     viper.GetString("DB_SINGLESTORE_HOST"),
+			Port:     viper.GetString("DB_SINGLESTORE_PORT"),
+			User:     viper.GetString("DB_SINGLESTORE_USER"),
+			Password: viper.GetString("DB_SINGLESTORE_PASSWORD"),
+			DBName:   viper.GetString("GPE_TEST"),
 		},
 		// MongoConfig: MongoConfig{
 		// 	URI:      viper.GetString("DB_MONGO_URI"),
