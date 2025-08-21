@@ -1,0 +1,16 @@
+.git
+.gitignore
+Dockerfile
+.dockerignore
+node_modules
+vendor
+*.log
+*.tmp
+*.cache
+.idea
+.vscode
+*.swp
+bin
+dist
+Env
+.env

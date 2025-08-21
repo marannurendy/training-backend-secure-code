@@ -1,11 +1,29 @@
 basePath: /api/v1
+definitions:
+  model.BorrowRequest:
+    properties:
+      book_id:
+        type: string
+      user_id:
+        type: string
+    required:
+    - book_id
+    - user_id
+    type: object
+  model.MembershipRequest:
+    properties:
+      user_id:
+        type: string
+    required:
+    - user_id
+    type: object
 host: localhost:8080
 info:
   contact:
     email: support@example.com
     name: API Support
     url: http://www.example.com/support
-  description: This is a sample server for a Gin APIIIIIIIIIIII.
+  description: This is a sample server for a Gin API.
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
@@ -13,40 +31,78 @@ info:
   title: My Gin API
   version: "1.0"
 paths:
-  /ping:
-    get:
+  /loans:
+    post:
       consumes:
       - application/json
-      description: Check server availability
+      parameters:
+      - description: Borrow request
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/model.BorrowRequest'
       produces:
       - application/json
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Loan created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid request
           schema:
             additionalProperties:
               type: string
             type: object
-      summary: Ping the server
+        "409":
+          description: Book already borrowed
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Borrow a book
       tags:
-      - Health
-  /users/:id:
-    get:
-      description: Get user details by user ID
+      - Loans
+  /memberships:
+    post:
+      consumes:
+      - application/json
       parameters:
-      - description: The Identification Numbers you want to get
-        in: path
-        name: id
+      - description: Membership request
+        in: body
+        name: body
         required: true
-        type: string
+        schema:
+          $ref: '#/definitions/model.MembershipRequest'
+      produces:
+      - application/json
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Membership created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Invalid request
           schema:
             additionalProperties:
               type: string
             type: object
-      summary: Get user by ID
+        "500":
+          description: Internal server error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create membership card for a user
       tags:
-      - Users
+      - Memberships
 swagger: "2.0"

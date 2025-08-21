@@ -2,7 +2,10 @@ package main
 
 import (
 	"gin-root/configs"
-	"gin-root/internal/router"
+	"gin-root/internal/controller"
+	"gin-root/internal/repository"
+	route "gin-root/internal/router"
+	"gin-root/internal/service"
 	"gin-root/pkg/database"
 	"log"
 )
@@ -18,25 +21,39 @@ import (
 // @license.url https://opensource.org/licenses/MIT
 // @host localhost:8080
 // @BasePath /api/v1
-
 func main() {
 	cfg, err := configs.LoadConfig()
 	if err != nil {
 		log.Fatalf("Error loading config : %v", err)
 	}
 
-	sqlDB, err := database.ConnectSQL(cfg.SqlConfig)
+	// connect supabase postgres
+	db, err := database.InitPostgres()
 	if err != nil {
-		log.Fatalf("Error connection to sql: %v", err)
+		log.Fatal("cannot connect to db:", err)
 	}
-	defer sqlDB.Close()
 
-	mysqlDB, err := database.ConnectMySQL(cfg.MySqlConfig)
-	if err != nil {
-		log.Fatalf("Error connection to sql: %v", err)
+	// repo
+	membershipRepo := repository.NewMembershipRepository(db)
+	loanRepo := repository.NewLoanRepository(db)
+	bookRepo := repository.NewBookRepository(db)
+
+	// service
+	membershipService := service.NewMembershipService(membershipRepo)
+	loanService := service.NewLoanService(loanRepo)
+	bookService := service.NewBookService(bookRepo)
+
+	// controller
+	membershipCtrl := controller.NewMembershipController(membershipService)
+	loanCtrl := controller.NewLoanController(loanService)
+	bookCtrl := controller.NewBookController(bookService)
+
+	// route
+	r := route.SetupRouter(membershipCtrl, loanCtrl, bookCtrl)
+
+	// run server
+	log.Printf("Server running on port %s", cfg.ServerPort)
+	if err := r.Run(":" + cfg.ServerPort); err != nil {
+		log.Fatalf("failed to start server: %v", err)
 	}
-	defer mysqlDB.Close()
-
-	r := router.SetupRouter()
-	log.Fatal(r.Run(":" + cfg.ServerPort))
 }
